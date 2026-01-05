@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tele Book Store - Premium E-Books</title>
+    <!-- Tailwind CSS for modern UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --dark-blue: #001f3f;
+            --light-blue: #3a86ff;
+            --black: #0a0a0a;
+            --white: #ffffff;
+        }
+        body {
+            background-color: var(--white);
+            color: var(--black);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+        .bg-dark-blue { background-color: var(--dark-blue); }
+        .text-light-blue { color: var(--light-blue); }
+        .card { transition: all 0.3s ease; }
+        .card:hover { transform: translateY(-8px); shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: var(--dark-blue); border-radius: 10px; }
+        
+        .glass-nav {
+            background: rgba(0, 31, 63, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="glass-nav text-white p-4 sticky top-0 z-50 shadow-xl">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-pointer group" onclick="showPage('home')">
+                <div class="bg-light-blue p-2 rounded-lg group-hover:rotate-12 transition-transform">
+                    <i class="fas fa-book-open text-white"></i>
+                </div>
+                <h1 class="text-xl md:text-2xl font-black tracking-tighter uppercase">TELE BOOK <span class="text-light-blue">STORE</span></h1>
+            </div>
+            <div class="flex gap-6 items-center font-medium">
+                <button onclick="showPage('home')" class="hover:text-light-blue transition-colors">Home</button>
+                <div id="admin-nav-links">
+                    <!-- Dynamic Login/Admin Button -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <div class="flex-grow">
+        <!-- Home Page Section -->
+        <main id="home-page" class="container mx-auto p-6 animate-fade-in">
+            <div class="text-center my-12">
+                <h2 class="text-4xl md:text-5xl font-extrabold text-dark-blue mb-4">E-Book Showcase</h2>
+                <div class="h-1 w-20 bg-light-blue mx-auto mb-4 rounded-full"></div>
+                <p class="text-gray-600 max-w-lg mx-auto">Explore our curated collection of digital books. Access full versions instantly through our private Telegram links.</p>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="max-w-md mx-auto mb-12">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" id="search-input" onkeyup="filterBooks()" placeholder="Search by book name or author..." class="w-full pl-12 pr-4 py-3 rounded-full border-2 border-gray-100 focus:border-light-blue outline-none transition-all shadow-sm">
+                </div>
+            </div>
+
+            <div id="book-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                <!-- Book Cards Injected Here -->
+            </div>
+            
+            <div id="no-results" class="hidden text-center py-20">
+                <i class="fas fa-book-dead text-6xl text-gray-200 mb-4"></i>
+                <p class="text-gray-500 text-xl font-medium">No books found matching your search.</p>
+            </div>
+        </main>
+
+        <!-- Login Page Section -->
+        <section id="login-page" class="container mx-auto p-6 hidden animate-fade-in">
+            <div class="max-w-md mx-auto bg-white p-10 rounded-2xl shadow-2xl mt-12 border border-gray-100">
+                <div class="text-center mb-8">
+                    <div class="inline-block p-4 bg-gray-50 rounded-full mb-4">
+                        <i class="fas fa-lock text-dark-blue text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-dark-blue">Administrator</h2>
+                    <p class="text-gray-500 text-sm">Please sign in to manage the store</p>
+                </div>
+                <form id="login-form" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1 ml-1">Username</label>
+                        <input type="text" id="username" class="w-full border-2 border-gray-100 p-3 rounded-xl outline-none focus:border-light-blue transition-all" placeholder="Enter username" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1 ml-1">Password</label>
+                        <input type="password" id="password" class="w-full border-2 border-gray-100 p-3 rounded-xl outline-none focus:border-light-blue transition-all" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="w-full bg-dark-blue text-white font-bold py-4 rounded-xl hover:bg-black shadow-lg hover:shadow-xl transition-all active:scale-95">Login to Admin</button>
+                    <button type="button" onclick="showPage('home')" class="w-full text-gray-500 text-sm font-medium hover:text-dark-blue transition-colors">Back to Home</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Admin Panel Section -->
+        <section id="admin-page" class="container mx-auto p-6 hidden animate-fade-in">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Add/Edit Form -->
+                <div class="lg:col-span-1 bg-white p-8 rounded-2xl shadow-xl border border-gray-100 h-fit sticky top-24">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 id="form-title" class="text-2xl font-bold text-dark-blue">Add New Book</h2>
+                        <button onclick="logout()" class="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors" title="Logout"><i class="fas fa-power-off"></i></button>
+                    </div>
+                    <form id="book-form" class="space-y-4">
+                        <input type="hidden" id="edit-id">
+                        <div>
+                            <label class="text-xs font-bold text-gray-400 uppercase">Book Title</label>
+                            <input type="text" id="book-name" placeholder="E.g. Madol Doova" class="w-full border p-3 rounded-lg outline-none focus:ring-2 focus:ring-light-blue" required>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-gray-400 uppercase">Author Name</label>
+                            <input type="text" id="book-author" placeholder="E.g. Martin Wickramasinghe" class="w-full border p-3 rounded-lg outline-none focus:ring-2 focus:ring-light-blue" required>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-gray-400 uppercase">Cover Image URL</label>
+                            <input type="url" id="book-image" placeholder="https://..." class="w-full border p-3 rounded-lg outline-none focus:ring-2 focus:ring-light-blue" required>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-gray-400 uppercase">Telegram Link</label>
+                            <input type="url" id="book-link" placeholder="https://t.me/..." class="w-full border p-3 rounded-lg outline-none focus:ring-2 focus:ring-light-blue" required>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-gray-400 uppercase">Description</label>
+                            <textarea id="book-desc" placeholder="Details about the book..." class="w-full border p-3 rounded-lg outline-none focus:ring-2 focus:ring-light-blue" rows="4"></textarea>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="submit" id="submit-btn" class="flex-grow bg-light-blue text-white font-bold py-4 rounded-xl shadow-lg hover:bg-blue-600 transition-all">Publish Book</button>
+                            <button type="button" id="cancel-edit" onclick="resetForm()" class="hidden bg-gray-100 text-gray-600 font-bold py-4 px-6 rounded-xl hover:bg-gray-200 transition-all">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Manage List -->
+                <div class="lg:col-span-2 bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
+                    <h3 class="text-2xl font-bold mb-6 text-dark-blue">Inventory Management</h3>
+                    <div id="admin-book-list" class="space-y-4">
+                        <!-- Admin list items -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer / Disclaimer -->
+    <footer class="bg-dark-blue text-white mt-20 pt-16 pb-8 px-6">
+        <div class="container mx-auto">
+            <div class="grid md:grid-cols-2 gap-12 mb-12">
+                <div class="text-left">
+                    <h1 class="text-2xl font-black mb-4">TELE BOOK <span class="text-light-blue">STORE</span></h1>
+                    <p class="text-gray-400 leading-relaxed">Providing free access to educational and recreational literature via the power of Telegram. We believe in the free flow of knowledge.</p>
+                </div>
+                <div class="bg-blue-900/30 p-6 rounded-2xl border border-blue-800">
+                    <h3 class="text-lg font-bold text-light-blue mb-2">Disclaimer</h3>
+                    <p class="text-xs md:text-sm text-gray-300 leading-relaxed italic">
+                        All books shown here are sourced from third-party websites/apps. Copyrights belong to their respective owners. If you want any content removed, please contact us via the buttons below.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-gray-500 text-sm">&copy; 2024 Tele Book Store. Built for Readers.</p>
+                <div class="flex gap-4">
+                    <a href="#" target="_blank" class="w-10 h-10 flex items-center justify-center rounded-full bg-light-blue hover:bg-white hover:text-light-blue transition-all">
+                        <i class="fab fa-telegram"></i>
+                    </a>
+                    <a href="mailto:admin@telebook.com" class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-800 hover:bg-white hover:text-dark-blue transition-all">
+                        <i class="fas fa-envelope"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Authentication Configuration
+        const AUTH = {
+            user: "Ayomal Mendis5",
+            pass: "Divyarsha@2005"
+        };
+
+        let isAdmin = sessionStorage.getItem('isAdmin') === 'true';
+
+        // Local Storage Management
+        let books = JSON.parse(localStorage.getItem('telebooks')) || [
+            {
+                id: 1,
+                name: "The Art of Thinking Clearly",
+                author: "Rolf Dobelli",
+                image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&q=80&w=400",
+                link: "https://t.me/example_link_1",
+                desc: "A guide to cognitive biases and how to avoid them in daily life."
+            }
+        ];
+
+        // UI Logic
+        function showPage(page) {
+            const pages = ['home-page', 'admin-page', 'login-page'];
+            pages.forEach(p => document.getElementById(p).classList.add('hidden'));
+
+            if (page === 'admin') {
+                document.getElementById(isAdmin ? 'admin-page' : 'login-page').classList.remove('hidden');
+                if(isAdmin) renderBooks();
+            } else {
+                document.getElementById('home-page').classList.remove('hidden');
+                renderBooks();
+            }
+            
+            updateNav();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateNav() {
+            const navDiv = document.getElementById('admin-nav-links');
+            navDiv.innerHTML = isAdmin 
+                ? `<button onclick="showPage('admin')" class="bg-light-blue px-5 py-2 rounded-full text-sm font-bold shadow-lg hover:shadow-light-blue/20 transition-all">Admin Dashboard</button>`
+                : `<button onclick="showPage('admin')" class="hover:text-light-blue text-sm uppercase tracking-widest transition-colors">Admin Login</button>`;
+        }
+
+        // Login System
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+
+            if (u === AUTH.user && p === AUTH.pass) {
+                isAdmin = true;
+                sessionStorage.setItem('isAdmin', 'true');
+                showPage('admin');
+            } else {
+                alert('Access Denied: Incorrect credentials.');
+            }
+        });
+
+        function logout() {
+            isAdmin = false;
+            sessionStorage.removeItem('isAdmin');
+            showPage('home');
+        }
+
+        // Search Filter
+        function filterBooks() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const cards = document.querySelectorAll('.book-card');
+            let found = false;
+
+            cards.forEach(card => {
+                const text = card.dataset.searchInfo.toLowerCase();
+                if (text.includes(query)) {
+                    card.classList.remove('hidden');
+                    found = true;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('no-results').classList.toggle('hidden', found);
+        }
+
+        // CRUD Operations
+        function renderBooks() {
+            const grid = document.getElementById('book-grid');
+            const adminList = document.getElementById('admin-book-list');
+            
+            if(grid) grid.innerHTML = '';
+            if(adminList) adminList.innerHTML = '';
+
+            books.forEach(book => {
+                // Main Grid Card (Home Page)
+                if(grid) {
+                    grid.innerHTML += `
+                        <div class="book-card card bg-white rounded-2xl shadow-sm hover:shadow-2xl overflow-hidden border border-gray-100 flex flex-col group" 
+                             data-search-info="${book.name} ${book.author}">
+                            <div class="relative overflow-hidden h-72">
+                                <img src="${book.image}" alt="${book.name}" class="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500" 
+                                     onerror="this.src='https://via.placeholder.com/400x600?text=Book+Cover'">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                                    <span class="text-white text-xs font-bold uppercase tracking-wider">Direct Download</span>
+                                </div>
+                            </div>
+                            <div class="p-6 flex-grow">
+                                <h3 class="text-lg font-bold text-dark-blue mb-1 line-clamp-1">${book.name}</h3>
+                                <p class="text-light-blue text-sm font-bold mb-3 uppercase tracking-tighter">By ${book.author}</p>
+                                <p class="text-gray-500 text-sm line-clamp-2 leading-relaxed">${book.desc || 'Comprehensive details available in the Telegram portal.'}</p>
+                            </div>
+                            <div class="p-6 pt-0">
+                                <a href="${book.link}" target="_blank" class="w-full bg-dark-blue text-white py-3 rounded-xl font-bold hover:bg-light-blue transition-all flex items-center justify-center gap-2 shadow-md">
+                                    <i class="fab fa-telegram-plane"></i> OPEN IN TELEGRAM
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Admin Management Item (Admin Panel)
+                if(adminList) {
+                    adminList.innerHTML += `
+                        <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border-2 border-transparent hover:border-light-blue/20 transition-all">
+                            <img src="${book.image}" class="w-12 h-16 object-cover rounded shadow-sm" onerror="this.src='https://via.placeholder.com/50x70'">
+                            <div class="flex-grow">
+                                <h4 class="font-bold text-dark-blue">${book.name}</h4>
+                                <p class="text-xs text-gray-500">${book.author}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="editBook(${book.id})" class="w-10 h-10 flex items-center justify-center text-blue-500 bg-blue-50 rounded-lg hover:bg-blue-500 hover:text-white transition-all">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button onclick="deleteBook(${book.id})" class="w-10 h-10 flex items-center justify-center text-red-500 bg-red-50 rounded-lg hover:bg-red-500 hover:text-white transition-all">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        // Form Handling (Add and Edit)
+        document.getElementById('book-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('edit-id').value;
+            const bookData = {
+                name: document.getElementById('book-name').value,
+                author: document.getElementById('book-author').value,
+                image: document.getElementById('book-image').value,
+                link: document.getElementById('book-link').value,
+                desc: document.getElementById('book-desc').value
+            };
+
+            if (editId) {
+                // Update existing book
+                const index = books.findIndex(b => b.id == editId);
+                if(index !== -1) {
+                    books[index] = { ...books[index], ...bookData };
+                    alert('Book details updated successfully!');
+                }
+            } else {
+                // Add new book
+                const newBook = { id: Date.now(), ...bookData };
+                books.unshift(newBook);
+                alert('New book published successfully!');
+            }
+
+            saveData();
+            resetForm();
+            renderBooks();
+        });
+
+        function editBook(id) {
+            const book = books.find(b => b.id == id);
+            if(!book) return;
+
+            document.getElementById('edit-id').value = book.id;
+            document.getElementById('book-name').value = book.name;
+            document.getElementById('book-author').value = book.author;
+            document.getElementById('book-image').value = book.image;
+            document.getElementById('book-link').value = book.link;
+            document.getElementById('book-desc').value = book.desc;
+
+            document.getElementById('form-title').innerText = "Edit Book Details";
+            document.getElementById('submit-btn').innerText = "Update Details";
+            document.getElementById('cancel-edit').classList.remove('hidden');
+            
+            // Scroll to top of form
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            document.getElementById('book-form').reset();
+            document.getElementById('edit-id').value = "";
+            document.getElementById('form-title').innerText = "Add New Book";
+            document.getElementById('submit-btn').innerText = "Publish Book";
+            document.getElementById('cancel-edit').classList.add('hidden');
+        }
+
+        function deleteBook(id) {
+            if(confirm('Warning: This will permanently remove this book from the public store.')) {
+                books = books.filter(b => b.id !== id);
+                saveData();
+                renderBooks();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('telebooks', JSON.stringify(books));
+        }
+
+        // Initialize App
+        window.onload = () => {
+            renderBooks();
+            updateNav();
+            
+            // Subtle entry animation
+            document.body.classList.add('opacity-0');
+            setTimeout(() => {
+                document.body.classList.add('transition-opacity', 'duration-700');
+                document.body.classList.remove('opacity-0');
+            }, 100);
+        };
+    </script>
+</body>
+</html>
